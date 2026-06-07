@@ -161,3 +161,36 @@ steps:
 ## License
 
 Proprietary — New York Life Insurance Company
+
+## Azure Pipeline Configuration
+
+```yaml
+trigger:
+  branches:
+    include:
+      - main
+      - dev
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '18.x'
+    displayName: 'Install Node.js 18'
+
+  - script: npm install
+    displayName: 'Install Dependencies'
+
+  - script: npm run build
+    displayName: 'Build Application'
+
+  - task: AzureWebApp@1
+    inputs:
+      azureSubscription: '$(AZURE_SUBSCRIPTION)'
+      appName: '$(AZURE_APP_NAME)'
+      package: '$(System.DefaultWorkingDirectory)'
+      startUpCommand: 'node server.js'
+    displayName: 'Deploy to Azure Web App'
+```
